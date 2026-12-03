@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <string.h>
 
@@ -29,10 +28,13 @@ int main() {
         printf("7. Ranking Top 5\n");
         printf("8. Sair\n");
         printf("Escolha uma opcao: ");
-        printf("\n====================================\n");
-        scanf("%d", &opcao);
+        if (scanf("%d", &opcao) != 1) {
+        printf("\nOpcao invalida! Digite apenas numeros.\n");
+        while (getchar() != '\n');
+        opcao = 0;
+        }
 
-        switch (opcao) {
+           switch (opcao) {
 
             case 1:
                 printf("\n--- CADASTRO DE PRODUTOS ---\n");
