@@ -3,297 +3,224 @@
 #include <string.h>
 
 int main() {
-    int N = 40; // Limite de produtos
-    int M = 4;  // Quantidade de meses
-
-    int Q = 0; // Quantidade de produtos cadastrados
-
-    int id[40];
-    char nomes[40][60];
-    char categoria[40][40];
-    int preco[40];
-    int estoque[40];
+    int N = 40, M = 4, Q = 0;
+    int id[40], preco[40], estoque[40];
+    char nomes[40][60], categoria[40][40];
     int entradas[40][4];
 
-    int opcao;
-    int i, j;
-    int repetido;
-    int encontrado;
-    int codigo;
-    int total;
-    int hst;
+    int opcao, i, j, repetido, encontrado, codigo;
+    int total, hst;
+    int qtd, semHist, maior, menor, posMaior, posMenor;
+    int normal, baixo, semEstoque;
+    int posicaoMaior, ordem, quantidadeNoRanking;
+    int continuarBusca, jaApareceu[40];
+
+    float media, pNormal, pBaixo, pSemEstoque;
+    double valorTotal;
 
     do {
-        printf("\n==============================\n");
-        printf("       MENU - ESTOQUE\n");
-        printf("==============================\n");
+        printf("\n========== MENU - ESTOQUE ==========\n");
         printf("1. Cadastrar produtos\n");
         printf("2. Registrar entradas mensais\n");
-        printf("3. Atualizar o estoque\n");
+        printf("3. Atualizar estoque\n");
         printf("4. Listar produtos\n");
         printf("5. Ficha completa\n");
         printf("6. Estatisticas\n");
         printf("7. Ranking Top 5\n");
         printf("8. Sair\n");
-        printf("==============================\n");
-
         printf("Escolha uma opcao: ");
+        printf("\n====================================\n");
         scanf("%d", &opcao);
 
         switch (opcao) {
 
             case 1:
                 printf("\n--- CADASTRO DE PRODUTOS ---\n");
-
                 printf("Quantos produtos deseja cadastrar? ");
                 scanf("%d", &Q);
 
                 while (Q < 1 || Q > N) {
-                    printf("Quantidade invalida! Digite entre 1 e 40: ");
+                    printf("Digite uma quantidade entre 1 e 40: ");
                     scanf("%d", &Q);
                 }
 
                 for (i = 0; i < Q; i++) {
+                    printf("\nProduto %d\n", i + 1);
 
-                    printf("\nCadastro do produto %d\n", i + 1);
+                    do {
+                        repetido = 0;
+                        printf("ID: ");
 
-                    // Validacao do ID
-                   
-                do {
-                    repetido = 0;
-
-                    printf("Digite o ID: ");
-
-                    if (scanf("%d", &id[i]) != 1) {
-                        printf("Entrada invalida! Digite apenas numeros.\n");
-
-                        while (getchar() != '\n');
-
-                        repetido = 1;
-
-                    } else if (id[i] <= 0) {
-                        repetido = 1;
-                        printf("O ID deve ser positivo!\n");
-
-                    } else {
-                        for (j = 0; j < i; j++) {
-                            if (id[i] == id[j]) {
-                                repetido = 1;
-                                printf("Esse ID ja existe!\n");
+                        if (scanf("%d", &id[i]) != 1) {
+                            printf("Digite apenas numeros!\n");
+                            while (getchar() != '\n');
+                            repetido = 1;
+                        } else if (id[i] <= 0) {
+                            printf("O ID deve ser positivo!\n");
+                            repetido = 1;
+                        } else {
+                            for (j = 0; j < i; j++) {
+                                if (id[i] == id[j]) {
+                                    printf("Esse ID ja existe!\n");
+                                    repetido = 1;
+                                }
                             }
                         }
-                    }
+                    } while (repetido == 1);
 
-                } while (repetido == 1);
-
-
-                    // Cadastro do nome
-                    printf("Digite o nome do produto: ");
+                    printf("Nome: ");
                     scanf(" %59[^\n]", nomes[i]);
 
-                    // Cadastro da categoria
-                    printf("Digite a categoria do produto: ");
+                    printf("Categoria: ");
                     scanf(" %39[^\n]", categoria[i]);
 
-                    // Validacao do preco
                     do {
-                        printf("Digite o preco do produto em centavos: ");
+                        printf("Preco em centavos: ");
                         scanf("%d", &preco[i]);
 
-                        if (preco[i] <= 0) {
-                            printf("Preco invalido! Digite um valor maior que zero.\n");
-                        }
+                        if (preco[i] <= 0)
+                            printf("O preco deve ser maior que zero!\n");
 
                     } while (preco[i] <= 0);
 
-                    // Inicializacao do estoque
                     estoque[i] = 0;
 
-                    // Inicializacao das entradas mensais
-                    for (j = 0; j < M; j++) {
+                    for (j = 0; j < M; j++)
                         entradas[i][j] = -1;
-                    }
 
-                    printf("\nProduto cadastrado com sucesso!\n");
+                    printf("Produto cadastrado!\n");
                 }
-
                 break;
 
             case 2:
                 printf("\n--- REGISTRO DE ENTRADAS ---\n");
-
-                printf("Digite o ID do produto: ");
+                printf("ID do produto: ");
                 scanf("%d", &codigo);
 
                 encontrado = -1;
 
-                // Localizar o produto
                 for (i = 0; i < Q; i++) {
-                    if (id[i] == codigo) {
+                    if (id[i] == codigo)
                         encontrado = i;
-                    }
                 }
 
                 if (encontrado == -1) {
                     printf("Produto nao encontrado!\n");
-
                 } else {
-                    printf("\nProduto encontrado: %s\n", nomes[encontrado]);
-
-                    // Registrar entradas dos quatro meses
                     for (j = 0; j < M; j++) {
                         do {
-                            printf("Digite a quantidade de entradas do mes %d: ", j + 1);
+                            printf("Entradas do mes %d: ", j + 1);
                             scanf("%d", &entradas[encontrado][j]);
 
                             if (entradas[encontrado][j] < 0 ||
-                                entradas[encontrado][j] > 10000) {
-                                printf("Quantidade invalida! Digite entre 0 e 10000.\n");
-                            }
+                                entradas[encontrado][j] > 10000)
+                                printf("Digite um valor entre 0 e 10000!\n");
 
                         } while (entradas[encontrado][j] < 0 ||
                                  entradas[encontrado][j] > 10000);
                     }
 
-                    printf("\nEntradas registradas com sucesso!\n");
+                    printf("Entradas registradas!\n");
                 }
-
                 break;
 
             case 3:
                 printf("\n--- ATUALIZAR ESTOQUE ---\n");
-
-                printf("Digite o ID do produto: ");
+                printf("ID do produto: ");
                 scanf("%d", &codigo);
 
                 encontrado = -1;
 
-                // Localizar o produto
                 for (i = 0; i < Q; i++) {
-                    if (id[i] == codigo) {
+                    if (id[i] == codigo)
                         encontrado = i;
-                    }
                 }
 
                 if (encontrado == -1) {
                     printf("Produto nao encontrado!\n");
-
                 } else {
-                    printf("\nProduto encontrado: %s\n", nomes[encontrado]);
-
-                    // Validar quantidade em estoque
                     do {
-                        printf("Digite a quantidade atual em estoque: ");
+                        printf("Quantidade atual em estoque: ");
                         scanf("%d", &estoque[encontrado]);
 
                         if (estoque[encontrado] < 0 ||
-                            estoque[encontrado] > 10000) {
-                            printf("Quantidade invalida! Digite entre 0 e 10000.\n");
-                        }
+                            estoque[encontrado] > 10000)
+                            printf("Digite um valor entre 0 e 10000!\n");
 
                     } while (estoque[encontrado] < 0 ||
                              estoque[encontrado] > 10000);
 
-                    printf("Estoque atualizado com sucesso!\n");
+                    printf("Estoque atualizado!\n");
                 }
-
                 break;
 
-            // OPCAO 4 - LISTAR PRODUTOS
-            case 4: {
+            case 4:
                 printf("\n========== LISTAGEM DE PRODUTOS ==========\n");
 
                 if (Q == 0) {
                     printf("Nenhum produto cadastrado!\n");
-
                 } else {
                     for (i = 0; i < Q; i++) {
-
                         total = 0;
                         hst = 1;
 
-                        // Verificar o historico dos quatro meses
                         for (j = 0; j < M; j++) {
-
-                            if (entradas[i][j] == -1) {
+                            if (entradas[i][j] == -1)
                                 hst = 0;
-
-                            } else {
-                                total = total + entradas[i][j];
-                            }
+                            else
+                                total += entradas[i][j];
                         }
 
-                        printf("\n------------------------------------------\n");
-                        printf("ID: %d\n", id[i]);
+                        printf("\nID: %d\n", id[i]);
                         printf("Nome: %s\n", nomes[i]);
                         printf("Categoria: %s\n", categoria[i]);
                         printf("Preco: R$ %.2f\n", preco[i] / 100.0);
-                        printf("Estoque atual: %d\n", estoque[i]);
+                        printf("Estoque: %d\n", estoque[i]);
 
-                        // Verificar historico e situacao
                         if (hst == 0) {
                             printf("Total de entradas: INCOMPLETO\n");
                             printf("Situacao: SEM HISTORICO\n");
-
                         } else {
                             printf("Total de entradas: %d\n", total);
 
-                            if (estoque[i] >= 10) {
+                            if (estoque[i] >= 10)
                                 printf("Situacao: NORMAL\n");
-
-                            } else if (estoque[i] > 0) {
+                            else if (estoque[i] > 0)
                                 printf("Situacao: BAIXO\n");
-
-                            } else {
+                            else
                                 printf("Situacao: SEM ESTOQUE\n");
-                            }
                         }
                     }
                 }
-
-                printf("\n==========================================\n");
-
+                
                 break;
-            }
-            
-            case 5: {
-                printf("\n========== FICHA COMPLETA ==========\n");
 
-                printf("Digite o ID do produto: ");
+            case 5:
+                printf("\n========== FICHA COMPLETA ==========\n");
+                printf("ID do produto: ");
                 scanf("%d", &codigo);
 
                 encontrado = -1;
 
-                // Localizar o produto
                 for (i = 0; i < Q; i++) {
-                    if (id[i] == codigo) {
+                    if (id[i] == codigo)
                         encontrado = i;
-                    }
                 }
 
                 if (encontrado == -1) {
                     printf("Produto nao encontrado!\n");
-
                 } else {
-
                     total = 0;
                     hst = 1;
 
-                    // Verificar o historico e calcular o total
                     for (j = 0; j < M; j++) {
-
-                        if (entradas[encontrado][j] == -1) {
+                        if (entradas[encontrado][j] == -1)
                             hst = 0;
-                        } else {
-                            total = total + entradas[encontrado][j];
-                        }
+                        else
+                            total += entradas[encontrado][j];
                     }
 
-                    printf("\n------------------------------------\n");
-                    printf("         DADOS DO PRODUTO\n");
-                    printf("------------------------------------\n");
-
-                    printf("ID: %d\n", id[encontrado]);
+                    printf("\nID: %d\n", id[encontrado]);
                     printf("Nome: %s\n", nomes[encontrado]);
                     printf("Categoria: %s\n", categoria[encontrado]);
                     printf("Preco: R$ %.2f\n", preco[encontrado] / 100.0);
@@ -301,52 +228,156 @@ int main() {
                     printf("\n--- HISTORICO DE ENTRADAS ---\n");
 
                     for (j = 0; j < M; j++) {
-
-                        if (entradas[encontrado][j] == -1) {
+                        if (entradas[encontrado][j] == -1)
                             printf("Mes %d: NAO LANCADO\n", j + 1);
-                        } else {
+                        else
                             printf("Mes %d: %d unidades\n",
-                                j + 1, entradas[encontrado][j]);
+                                   j + 1, entradas[encontrado][j]);
+                    }
+
+                    if (hst == 1)
+                        printf("Total de entradas: %d\n", total);
+                    else
+                        printf("Total de entradas: INCOMPLETO\n");
+
+                    printf("Estoque atual: %d\n", estoque[encontrado]);
+
+                    if (hst == 0)
+                        printf("Situacao: SEM HISTORICO\n");
+                    else if (estoque[encontrado] >= 10)
+                        printf("Situacao: NORMAL\n");
+                    else if (estoque[encontrado] > 0)
+                        printf("Situacao: BAIXO\n");
+                    else
+                        printf("Situacao: SEM ESTOQUE\n");
+                }
+                break;
+
+            case 6:
+                printf("\n========== ESTATISTICAS ==========\n");
+
+                if (Q == 0) {
+                    printf("Nenhum produto cadastrado!\n");
+                } else {
+                    total = 0;
+                    qtd = 0;
+                    semHist = 0;
+                    normal = 0;
+                    baixo = 0;
+                    semEstoque = 0;
+                    valorTotal = 0;
+
+                    maior = estoque[0];
+                    menor = estoque[0];
+                    posMaior = 0;
+                    posMenor = 0;
+
+                    for (i = 0; i < Q; i++) {
+                        hst = 1;
+
+                        for (j = 0; j < M; j++) {
+                            if (entradas[i][j] == -1)
+                                hst = 0;
+                        }
+
+                        if (hst == 1) {
+                            total += estoque[i];
+                            qtd++;
+
+                            if (estoque[i] >= 10)
+                                normal++;
+                            else if (estoque[i] > 0)
+                                baixo++;
+                            else
+                                semEstoque++;
+                        } else {
+                            semHist++;
+                        }
+
+                        valorTotal += (double) estoque[i] * preco[i] / 100.0;
+
+                        if (estoque[i] > maior) {
+                            maior = estoque[i];
+                            posMaior = i;
+                        }
+
+                        if (estoque[i] < menor) {
+                            menor = estoque[i];
+                            posMenor = i;
                         }
                     }
 
-                    if (hst == 1) {
-                        printf("Total de entradas: %d unidades\n", total);
+                    if (qtd > 0) {
+                        media = (float) total / qtd;
+                        pNormal = (float) normal * 100 / qtd;
+                        pBaixo = (float) baixo * 100 / qtd;
+                        pSemEstoque = (float) semEstoque * 100 / qtd;
+
+                        printf("Media de estoque: %.2f\n", media);
+                        printf("Normal: %.2f%%\n", pNormal);
+                        printf("Baixo: %.2f%%\n", pBaixo);
+                        printf("Sem estoque: %.2f%%\n", pSemEstoque);
                     } else {
-                        printf("Total de entradas: INCOMPLETO\n");
+                        printf("Nao existem produtos com historico completo.\n");
                     }
 
-                    printf("\nEstoque atual: %d unidades\n", estoque[encontrado]);
+                    printf("Maior estoque: %s (ID: %d) - %d unidades\n",
+                           nomes[posMaior], id[posMaior], maior);
 
-                    // Verificar situacao do produto
-                    if (hst == 0) {
-                        printf("Situacao: SEM HISTORICO\n");
+                    printf("Menor estoque: %s (ID: %d) - %d unidades\n",
+                           nomes[posMenor], id[posMenor], menor);
 
-                    } else if (estoque[encontrado] >= 10) {
-                        printf("Situacao: NORMAL\n");
-
-                    } else if (estoque[encontrado] > 0) {
-                        printf("Situacao: BAIXO\n");
-
-                    } else {
-                        printf("Situacao: SEM ESTOQUE\n");
-                    }
-
-                    printf("------------------------------------\n");
+                    printf("Valor total do estoque: R$ %.2f\n", valorTotal);
+                    printf("Produtos sem historico: %d\n", semHist);
                 }
-
-                break;
-            }
-
-            case 6:
-                printf("Estatisticas:\n");
                 break;
 
             case 7:
-                printf("Ranking Top 5:\n");
+                printf("\n========== RANKING TOP 5 ==========\n");
+
+                for (i = 0; i < Q; i++)
+                    jaApareceu[i] = 0;
+
+                quantidadeNoRanking = 0;
+                continuarBusca = 1;
+
+                for (ordem = 0; ordem < 5 && continuarBusca == 1; ordem++) {
+                    posicaoMaior = -1;
+
+                    for (i = 0; i < Q; i++) {
+                        hst = 1;
+
+                        for (j = 0; j < M; j++) {
+                            if (entradas[i][j] == -1)
+                                hst = 0;
+                        }
+
+                        if (hst == 1 && jaApareceu[i] == 0) {
+                            if (posicaoMaior == -1 ||
+                                estoque[i] > estoque[posicaoMaior])
+                                posicaoMaior = i;
+                        }
+                    }
+
+                    if (posicaoMaior != -1) {
+                        quantidadeNoRanking++;
+
+                        printf("\n%d lugar: %s\n",
+                               quantidadeNoRanking, nomes[posicaoMaior]);
+                        printf("ID: %d\n", id[posicaoMaior]);
+                        printf("Estoque: %d unidades\n", estoque[posicaoMaior]);
+
+                        jaApareceu[posicaoMaior] = 1;
+                    } else {
+                        continuarBusca = 0;
+                    }
+                }
+
+                if (quantidadeNoRanking == 0)
+                    printf("Nenhum produto possui historico completo.\n");
+
                 break;
 
-          
             case 8:
                 printf("Encerrando sistema...\n");
                 break;
